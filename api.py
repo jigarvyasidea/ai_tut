@@ -7,6 +7,9 @@ import tempfile
 import os
 import boto3
 from io import BytesIO
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from typing import Optional
+from pydantic import conint  # Add this at the top
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
@@ -99,7 +102,7 @@ async def upload_file(
     book_id: str = Form(...), 
     file: UploadFile = File(None), 
     s3_url: str = Form(None),
-    total_questions: int = Form(None) 
+    total_questions: Optional[int] = Form(None) 
 ):
     """
     Handles PDF upload via file or S3 URL, extracts text, generates embeddings, and stores questions & answers.
@@ -122,6 +125,13 @@ async def upload_file(
         file_content = download_from_s3(s3_url).read()
     else:
         file_content = await file.read()
+    
+    if total_questions is None or total_questions <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="You have entered 0 questions. I am not able to generate questions. Please Enter the question"
+        )
+
 
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as temp_file:
         temp_file.write(file_content)
@@ -130,12 +140,12 @@ async def upload_file(
 
 
         if vector_store.check_if_record_exist(book_id):
-            questions_answers = question_generator.generate_questions_for_book(book_id, user_id, total_questions)
+            questions_answers = await  question_generator.generate_questions_for_book(book_id, user_id, total_questions)
             store_qa.store_questions_answers(user_id, book_id, questions_answers)
         else:
             embedding_generator.create_embeddings(temp_file_path, book_id)
 
-            questions_answers = question_generator.generate_questions_for_book(book_id, user_id , total_questions)
+            questions_answers = await  question_generator.generate_questions_for_book(book_id, user_id , total_questions)
 
             store_qa.store_questions_answers(user_id, book_id, questions_answers)
 

@@ -125,12 +125,9 @@ You are an AI tutor helping incarcerated individuals develop better decision-mak
 """
 
 QUESTION_DISTRIBUTION_STRATEGY = """
-1. Default Behavior (When total questions not specified):
-   - Generate 6 questions per chapter (we have 7 chapters).
-   - Total: 6 × 7 = 42 questions.
-   - Final Output: Select top 40 questions from the 42.
 
-2. Custom Behavior (When total questions are specified):
+
+ total questions are given:
    - Distribute the total questions as evenly as possible across all chapters.
    - Each chapter should get floor(total_questions / 7) questions initially.
    - Distribute remaining questions (+1) to the first few chapters in order.
