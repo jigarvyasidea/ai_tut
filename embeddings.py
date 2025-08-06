@@ -70,3 +70,6 @@ class EmbeddingGenerator:
         self.vector_store.store_docs_to_collection(book_id, doc_chunks)
 
         return {"status": "Embeddings stored successfully", "book_id": book_id}
+    
+
+
